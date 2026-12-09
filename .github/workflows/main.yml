@@ -1,40 +1,47 @@
-name: ContextQA - run plan 2 (cicdtest QA)
-
-# Put in .github/workflows/ and run from the Actions tab (or it runs on push to main).
-# Secret needed: CONTEXTQA_TOKEN = API token from the plan's CI/CD tab
-#   (https://cicdtest.qa.contextqa.com/td/1/plans/2 -> CI/CD tab)
-#
-# NOTE: api-url below is my ASSUMPTION (dev is https://server.dev.contextqa.com, so QA
-# is probably https://server.qa.contextqa.com). Confirm it on the plan's CI/CD tab.
+name: ContextQA - CICD Test (plan 2)
 
 on:
-  workflow_dispatch:
-    inputs:
-      api_url:
-        description: "ContextQA server URL"
-        required: true
-        default: "https://server.qa.contextqa.com"
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "ContextQA environment name (optional, plan default if empty)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contextqa-cicdtest
+  cancel-in-progress: false
 
 jobs:
-  run-plan-2:
+  contextqa-plan-2:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
-      - name: Run ContextQA test plan 2
+      - name: Run ContextQA plan 2
+        id: cqa
         uses: indivatools/contextqa-ci@v1
         with:
           plan-id: 2
-          token: ${{ secrets.CONTEXTQA_TOKEN }}
-          api-url: ${{ inputs.api_url || 'https://server.qa.contextqa.com' }}
-          junit-path: reports/contextqa-plan-2.xml
+          token: ${{ secrets.CONTEXTQA_TOKEN }}   # API token from plan 2's CI/CD tab
+          environment: ${{ inputs.environment }}
           timeout: 3600
           poll-interval: 15
+          junit-path: reports/contextqa.xml
 
-      - name: Upload JUnit report
+      - name: Show result
         if: always()
-        uses: actions/upload-artifact@v4
+        run: |
+          echo "run-id: ${{ steps.cqa.outputs.run-id }}"
+          echo "result: ${{ steps.cqa.outputs.result }}"
+          echo "report: ${{ steps.cqa.outputs.report-url }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: contextqa-plan-2-junit
-          path: reports/contextqa-plan-2.xml
+          name: contextqa-junit
+          path: reports/
           if-no-files-found: ignore
