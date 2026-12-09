@@ -1,34 +1,28 @@
-name: ContextQA - CICD Test (plan 2)
+name: ContextQA - Plan 1693
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      environment:
-        description: "ContextQA environment name (optional, plan default if empty)"
-        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: contextqa-cicdtest
+  group: contextqa-plan-1693
   cancel-in-progress: false
 
 jobs:
-  contextqa-plan-2:
+  contextqa-plan-1693:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - name: Run ContextQA plan 2
+      - uses: indivatools/contextqa-ci@v1
         id: cqa
-        uses: indivatools/contextqa-ci@v1
         with:
-          plan-id: 2
-          token: ${{ secrets.CONTEXTQA_TOKEN_MOBILE }}   # API token (token_...) created on this server
+          plan-id: 1693
+          token: ${{ secrets.CONTEXTQA_TOKEN }}
           api-url: https://server.dev.contextqa.com
-          environment: ${{ inputs.environment }}
           timeout: 3600
           poll-interval: 15
           junit-path: reports/contextqa.xml
