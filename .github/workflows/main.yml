@@ -1,19 +1,23 @@
-name: ContextQA - Plan 1693
+name: ContextQA - Plan 1693 (web)
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      environment:
+        description: "ContextQA environment name (optional, plan default if empty)"
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: contextqa-plan-1693
+  group: contextqa-plan-1693-web
   cancel-in-progress: false
 
 jobs:
-  contextqa-plan-1693:
+  contextqa-web:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -23,6 +27,7 @@ jobs:
           plan-id: 1693
           token: ${{ secrets.CONTEXTQA_TOKEN }}
           api-url: https://server.dev.contextqa.com
+          environment: ${{ inputs.environment }}
           timeout: 3600
           poll-interval: 15
           junit-path: reports/contextqa.xml
