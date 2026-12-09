@@ -26,7 +26,7 @@ jobs:
         uses: indivatools/contextqa-ci@v1
         with:
           plan-id: 2
-          token: ${{ secrets.CONTEXTQA_TOKEN }}   # API token (token_...) created on this server
+          token: ${{ secrets.CONTEXTQA_TOKEN_MOBILE }}   # API token (token_...) created on this server
           api-url: https://server.dev.contextqa.com
           environment: ${{ inputs.environment }}
           timeout: 3600
