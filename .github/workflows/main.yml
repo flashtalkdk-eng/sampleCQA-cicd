@@ -1,0 +1,43 @@
+name: ContextQA CI - web plan (CON-7342 / CON-7343)
+
+# Put this file in .github/workflows/ and run it from the Actions tab.
+# Secret needed (Settings > Secrets and variables > Actions):
+#   CONTEXTQA_TOKEN  API token from the plan's CI/CD tab (Authorization: Bearer token_...)
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "ContextQA server URL (dev or on-prem install)"
+        required: true
+        default: "https://server.dev.contextqa.com"
+      web_plan_id:
+        description: "Web test plan ID"
+        required: true
+      environment:
+        description: "ContextQA environment name (optional)"
+        required: false
+
+jobs:
+  web-plan:
+    runs-on: ubuntu-latest
+    steps:
+      # Scenarios 1 + 2: start the run with an API token, poll until complete
+      - name: Run web plan
+        uses: indivatools/contextqa-ci@v1
+        with:
+          plan-id: ${{ inputs.web_plan_id }}
+          token: ${{ secrets.CONTEXTQA_TOKEN }}
+          api-url: ${{ inputs.api_url }}
+          environment: ${{ inputs.environment }}
+          junit-path: reports
+          timeout: 3600
+          poll-interval: 15
+
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contextqa-web-junit
+          path: reports
+          if-no-files-found: ignore
